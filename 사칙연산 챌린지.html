@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사칙연산 챌린지</title>
+<meta name="claude:search" content="덧셈, 뺄셈, 곱셈, 나눗셈 사칙연산 문제를 풀며 레벨이 올라가는 수학 퀴즈 게임입니다. 기초 연산에서 시작해 혼합 계산, 음수, 소수, 분수까지 점점 어려워지고 하트 3개를 모두 잃으면 끝납니다. 밝은 카드형 화면입니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#1d2433;--sub:#667085;--pri:#4f6df5;--ok:#1fa971;--bad:#e5484d;--line:#e3e7ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141824;--card:#1e2435;--text:#eef1f8;--sub:#9aa4bd;--pri:#7b93ff;--ok:#3ccf91;--bad:#ff6b70;--line:#2d3550;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141824;--card:#1e2435;--text:#eef1f8;--sub:#9aa4bd;--pri:#7b93ff;--ok:#3ccf91;--bad:#ff6b70;--line:#2d3550;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:480px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:12px}
+h1{font-size:26px;margin:8px 0 4px;text-align:center}
+p.sub{color:var(--sub);text-align:center;margin:0 0 6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:14px 16px;width:100%;margin-top:10px;font-size:18px;transition:transform .1s}
+button:active{transform:scale(.98)}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.lv{text-align:center;color:var(--pri);font-weight:700;margin-top:8px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--pri);width:100%}
+.q{font-size:28px;font-weight:800;text-align:center;margin:14px 0 6px;min-height:70px;display:flex;align-items:center;justify-content:center}
+.ok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+.bad{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+.msg{text-align:center;min-height:24px;color:var(--sub);font-size:15px;margin-top:8px}
+.big{font-size:54px;text-align:center;font-weight:800;color:var(--pri)}
+.hidden{display:none}
+ol{color:var(--sub);font-size:14px;line-height:1.7;padding-left:22px;margin:8px 0 0}
+input{font:inherit;width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:18px;text-align:center}
+label{display:block;font-weight:700;margin-bottom:8px;text-align:center}
+.row{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;font-size:16px}
+.row b{min-width:38px;text-align:center}.row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--sub)}
+.row.me{background:var(--bg);outline:2px solid var(--pri)}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>➕➖✖️➗ 사칙연산 챌린지</h1>
+<p class="sub">정답 5개마다 레벨 UP! 하트 3개를 지키세요</p>
+
+<section id="menu" class="card">
+  <label for="name">이름을 적어주세요 (본명)</label>
+  <input id="name" maxlength="10" placeholder="예: 홍길동" autocomplete="off">
+  <p class="note">이름은 랭킹에 표시돼요. 링크를 받은 사람들에게 보여요.</p>
+  <button class="pri" id="go">게임 시작</button>
+  <p class="msg" id="best"></p>
+  <p class="msg" id="myrank"></p>
+</section>
+
+<section id="play" class="card hidden">
+  <div class="top"><span id="hearts"></span><span id="prog"></span><span id="score"></span></div>
+  <div class="lv" id="lvname"></div>
+  <div class="bar"><i id="timer"></i></div>
+  <div class="q" id="q"></div>
+  <div id="opts"></div>
+  <div class="msg" id="fb"></div>
+</section>
+
+<section id="end" class="card hidden">
+  <p class="sub" id="endtitle"></p>
+  <div class="big" id="final"></div>
+  <p class="msg" id="endmsg"></p>
+  <p class="msg" id="rank"></p>
+  <button class="pri" id="again">다시 하기</button>
+</section>
+
+<section class="card">
+  <h2 style="font-size:20px;margin:0 0 8px;text-align:center">🏆 랭킹 TOP 10</h2>
+  <div id="board"><p class="msg">랭킹 불러오는 중…</p></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const ri=(a,b)=>a+rnd(b-a+1);
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const sup=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const P=n=>n<0?`(${n})`:`${n}`;
+const num=x=>String(+(+x).toFixed(3));
+const frac=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?String(n):`${n}/${d}`};
+
+function numOpts(ans,pos){
+  const dec=(String(ans).split(".")[1]||"").length,scale=Math.max(Math.abs(ans),6),s=[ans];
+  for(let t=0;s.length<4&&t<600;t++){
+    let d=+(ans+(Math.random()<.5?-1:1)*scale*(.4+Math.random()*1.6)).toFixed(dec);
+    if(pos&&d<=0)continue;
+    if(s.every(x=>Math.abs(x-d)>=scale*.3))s.push(d);
+  }
+  for(let k=1;s.length<4;k++)s.push(+(ans+k*scale*2).toFixed(dec));
+  return s.map(num);
+}
+const mk=(t,ans,pos=true)=>({t,a:num(ans),o:numOpts(ans,pos)});
+
+const sgn=()=>Math.random()<.5?-1:1;
+const L=[
+ {n:"덧셈·뺄셈 기초",t:10,g:()=>{const a=ri(3,20),b=ri(2,15);return Math.random()<.5?mk(`${a} + ${b} = ?`,a+b):mk(`${a+b} − ${b} = ?`,a)}},
+ {n:"구구단 곱셈·나눗셈",t:12,g:()=>{const a=ri(2,9),b=ri(2,9);return Math.random()<.5?mk(`${a} × ${b} = ?`,a*b):mk(`${a*b} ÷ ${a} = ?`,b)}},
+ {n:"두 자리 덧셈·뺄셈",t:14,g:()=>{let a=ri(25,99);const b=ri(15,89);if(a===b)a++;return Math.random()<.5?mk(`${a} + ${b} = ?`,a+b):mk(`${Math.max(a,b)} − ${Math.min(a,b)} = ?`,Math.abs(a-b))}},
+ {n:"두 자리 × 한 자리",t:16,g:()=>{const a=ri(12,60),b=ri(3,9);return Math.random()<.5?mk(`${a} × ${b} = ?`,a*b):mk(`${a*b} ÷ ${b} = ?`,a)}},
+ {n:"세 자리 덧셈·뺄셈, 두 자리 곱셈",t:30,g:()=>{const r=rnd(3);if(r===0){const a=ri(120,599),b=ri(110,399);return mk(`${a} + ${b} = ?`,a+b)}if(r===1){const a=ri(300,799),b=ri(110,299);return mk(`${a} − ${b} = ?`,a-b)}const a=ri(11,25),b=ri(11,19);return mk(`${a} × ${b} = ?`,a*b)}},
+ {n:"혼합 계산 (곱셈·나눗셈 먼저!)",t:30,g:()=>{const r=rnd(4),a=ri(2,12),b=ri(2,9),c=ri(2,9);
+   if(r===0)return mk(`${a} + ${b} × ${c} = ?`,a+b*c);
+   if(r===1){const x=ri(82,140);return mk(`${x} − ${b} × ${c} = ?`,x-b*c)}
+   if(r===2)return mk(`${a*b} ÷ ${b} + ${c} = ?`,a+c);
+   const x=ri(30,80);return mk(`${x} − ${b*c} ÷ ${c} = ?`,x-b)}},
+ {n:"음수의 사칙연산",t:22,g:()=>{const a=ri(2,9)*sgn();let b=ri(2,9)*sgn();while(a===b||a===-b)b=ri(2,9)*sgn();const r=rnd(4);
+   if(r===0)return mk(`${P(a)} + ${P(b)} = ?`,a+b,false);
+   if(r===1)return mk(`${P(a)} − ${P(b)} = ?`,a-b,false);
+   if(r===2)return mk(`${P(a)} × ${P(b)} = ?`,a*b,false);
+   return mk(`${a*b} ÷ ${P(b)} = ?`,a,false)}},
+ {n:"소수의 사칙연산",t:30,g:()=>{const x=ri(12,59)/10,y=ri(2,11)/10,r=rnd(4),p=+(x*y).toFixed(2);
+   if(r===0)return mk(`${x} + ${y} = ?`,+(x+y).toFixed(2));
+   if(r===1)return mk(`${x} − ${y} = ?`,+(x-y).toFixed(2));
+   if(r===2)return mk(`${x} × ${y} = ?`,p);
+   return mk(`${p} ÷ ${y} = ?`,x)}},
+ {n:"분수의 사칙연산",t:45,g:()=>{
+   let a=ri(1,5),b=ri(2,6),c=ri(1,5),d=ri(2,6);const r=rnd(4);
+   while(a*d<=c*b){a=ri(1,5);b=ri(2,6);c=ri(1,5);d=ri(2,6)}
+   let n,m,sym;
+   if(r===0){n=a*d+c*b;m=b*d;sym="+"}else if(r===1){n=a*d-c*b;m=b*d;sym="−"}else if(r===2){n=a*c;m=b*d;sym="×"}else{n=a*d;m=b*c;sym="÷"}
+   const ans=frac(n,m),av=n/m,s=new Set([ans]),vs=[av];
+   for(let t=0;s.size<4&&t<400;t++){const q=ri(2,9),p=ri(1,q*2),v=p/q,str=frac(p,q);if(s.has(str))continue;if(vs.every(x=>Math.abs(x-v)>=.3)){s.add(str);vs.push(v)}}
+   for(let k=2;s.size<4;k++)s.add(frac(n+k*m,m));
+   return{t:`${a}/${b} ${sym} ${c}/${d} = ?`,a:ans,o:[...s]};}},
+ {n:"괄호 포함 혼합 계산",t:40,g:()=>{const r=rnd(3),a=ri(2,9),b=ri(2,9),c=ri(2,6),d=ri(2,6);
+   if(r===0){const e=ri(1,Math.min(20,(a+b)*c-1));return mk(`(${a} + ${b}) × ${c} − ${e} = ?`,(a+b)*c-e)}
+   if(r===1)return mk(`${a} × ${b} + ${c} × ${d} = ?`,a*b+c*d);
+   return mk(`${b*c} ÷ ${c} + ${a} × ${d} = ?`,b+a*d)}},
+ {n:"종합 챌린지 (끝없이)",t:35,g:()=>L[ri(3,9)].g()}
+];
+const MAXI=L.length-1;
+let st={};
+function pickLevel(i){
+  if(i<MAXI)return L[i];
+  const base=L[ri(3,7)],q=base.g();return{...base,q};
+}
+function next(){
+  clearInterval(st.tm);
+  if(st.life<=0)return finish();
+  const lv=Math.min(st.lv,MAXI);
+  let L0=L[lv],q;
+  if(lv===MAXI){const b=L[ri(3,9)];q=b.g();st.time=b.t}else{q=L0.g();st.time=L0.t}
+  st.q=q;st.locked=false;st.t=100;
+  $("hearts").textContent="❤️".repeat(st.life)+"🖤".repeat(3-st.life);
+  $("prog").textContent=`Lv.${st.lv+1}`;
+  $("score").textContent=`${st.score}개`;
+  $("lvname").textContent=L0.n;
+  $("q").textContent=q.t;
+  $("fb").textContent=st.msg||(st.combo>1?`🔥 ${st.combo}콤보!`:"");st.msg="";
+  $("opts").innerHTML="";
+  shuffle(q.o).forEach(o=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o);$("opts").appendChild(b)});
+  $("timer").style.width="100%";
+  const step=100/(st.time*10);
+  st.tm=setInterval(()=>{st.t-=step;$("timer").style.width=Math.max(st.t,0)+"%";if(st.t<=0)answer(null,null)},100);
+}
+function answer(btn,val){
+  if(st.locked)return;st.locked=true;clearInterval(st.tm);
+  const right=val===st.q.a;
+  [...$("opts").children].forEach(b=>{if(b.textContent===st.q.a)b.classList.add("ok")});
+  if(right){
+    st.combo++;st.correct++;
+    st.score++;
+    $("fb").textContent="✅ 정답!";
+    if(st.correct%5===0){st.lv++;if(st.life<3)st.life++;st.msg=`🎉 LEVEL UP! Lv.${st.lv+1}`}
+  }else{
+    st.combo=0;st.life--;if(btn)btn.classList.add("bad");
+    $("fb").textContent=val===null?`⏰ 시간 초과! 정답: ${st.q.a}`:`❌ 정답: ${st.q.a}`;
+  }
+  $("score").textContent=`${st.score}개`;
+  setTimeout(next,right?900:1500);
+}
+function finish(){setTimeout(saveScore,0);
+  $("play").classList.add("hidden");$("end").classList.remove("hidden");
+  $("endtitle").textContent=`게임 끝! Lv.${st.lv+1} · 정답 ${st.correct}개`;
+  $("final").textContent=st.score+"개";
+  let best=0;try{best=+localStorage.getItem("best_count")||0;if(st.score>best){best=st.score;localStorage.setItem("best_count",best)}}catch(e){}
+  $("endmsg").textContent=st.score>0&&st.score>=best?"🏆 최고 기록 갱신!":(best?`최고 기록: ${best}개`:"");
+}
+function start(){
+  const nm=$("name").value.trim();if(!nm){$("name").focus();$("name").placeholder="이름을 먼저 적어주세요!";return}
+  try{localStorage.setItem("pname",nm)}catch(e){}
+  st={lv:0,correct:0,score:0,life:3,combo:0,msg:"",name:nm};
+  $("menu").classList.add("hidden");$("end").classList.add("hidden");$("play").classList.remove("hidden");next();
+}
+function showBest(){try{const b=+localStorage.getItem("best_count")||0;$("best").textContent=b?`최고 기록: ${b}개`:""}catch(e){}}
+$("go").onclick=start;
+$("again").onclick=()=>{$("end").classList.add("hidden");$("menu").classList.remove("hidden");showBest()};
+try{$("name").value=localStorage.getItem("pname")||""}catch(e){}
+showBest();
+
+let db=null,uid=null,rows=[],loaded=false;
+function renderBoard(){
+  const b=$("board");b.innerHTML="";
+  const say=t=>{const p=document.createElement("p");p.className="msg";p.textContent=t;b.appendChild(p)};
+  if(!db){say("랭킹을 불러올 수 없어요. 로그인한 상태로 링크를 열어주세요.");return}
+  if(!rows.length){say(loaded?"아직 기록이 없어요. 1등에 도전하세요!":"랭킹 불러오는 중…");return}
+  const add=(r,i)=>{const d=document.createElement("div");d.className="row"+(r.id===uid?" me":"");
+    const a=document.createElement("b");a.textContent=["🥇","🥈","🥉"][i]||(i+1)+"위";
+    const n=document.createElement("span");n.textContent=r.name||"이름 없음";
+    const s=document.createElement("small");s.textContent=`${r.best}개 · Lv.${r.level}`;
+    d.append(a,n,s);b.appendChild(d)};
+  rows.slice(0,10).forEach(add);
+  const mi=rows.findIndex(r=>r.id===uid);
+  if(mi>=10)add(rows[mi],mi);
+  const txt=mi>=0?`내 등수: ${mi+1}위 / ${rows.length}명`:"";
+  $("rank").textContent=txt;$("myrank").textContent=txt;
+}
+async function saveScore(){
+  if(!db||!uid)return;
+  try{
+    const ref=db.doc("board/"+uid);const s=await ref.get();const prev=s.exists?s.data():null;
+    if(!prev||st.score>prev.best||prev.name!==st.name){
+      const better=!prev||st.score>prev.best;
+      await ref.set({name:st.name,best:better?st.score:prev.best,level:better?st.lv+1:prev.level,updatedAt:Date.now()});
+    }
+  }catch(e){$("rank").textContent="기록을 저장하지 못했어요. (저장 권한이 필요해요)"}
+}
+(async()=>{
+  try{
+    if(typeof claude==="undefined")throw 0;
+    const u=await claude.use("user");uid=u?await u.id():null;
+    db=await claude.use("db");
+  }catch(e){db=null}
+  if(!db||!uid){db=null;renderBoard();return}
+  const t=setTimeout(()=>{if(!loaded){const p=$("board").firstChild;if(p)p.textContent="랭킹을 아직 불러오지 못했어요."}},10000);
+  db.collection("board").orderBy("best","desc").limit(100).onSnapshot(s=>{clearTimeout(t);loaded=true;rows=s.docs.map(d=>({id:d.id,...d.data()}));renderBoard()},()=>{db=null;renderBoard()});
+})();
+</script>
+</body>
+</html>
